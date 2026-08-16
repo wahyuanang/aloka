@@ -1,0 +1,181 @@
+'use client';
+
+import * as React from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { pocketSchema, PocketFormData } from '@/lib/validations/finance';
+import { useFinance } from '@/context/FinanceContext';
+import { Pocket } from '@/types/finance';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { RupiahInput } from '@/components/ui/RupiahInput';
+import { IconPicker } from '@/components/ui/IconPicker';
+import { ColorPicker } from '@/components/ui/ColorPicker';
+import { Wallet } from 'lucide-react';
+
+interface PocketModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  pocketToEdit?: Pocket | null;
+}
+
+export function PocketModal({ isOpen, onClose, pocketToEdit }: PocketModalProps) {
+  const { createPocket, updatePocket } = useFinance();
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const isEditing = Boolean(pocketToEdit);
+
+  const {
+    control,
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<PocketFormData>({
+    resolver: zodResolver(pocketSchema),
+    defaultValues: {
+      name: '',
+      description: '',
+      icon: 'Wallet',
+      color: '#3B82F6',
+      target_amount: 0,
+      initial_balance: 0,
+    },
+  });
+
+  const selectedIcon = watch('icon');
+  const selectedColor = watch('color');
+
+  React.useEffect(() => {
+    if (isOpen) {
+      if (pocketToEdit) {
+        reset({
+          name: pocketToEdit.name,
+          description: pocketToEdit.description || '',
+          icon: pocketToEdit.icon || 'Wallet',
+          color: pocketToEdit.color || '#3B82F6',
+          target_amount: Number(pocketToEdit.target_amount || 0),
+          initial_balance: Number(pocketToEdit.initial_balance || 0),
+        });
+      } else {
+        reset({
+          name: '',
+          description: '',
+          icon: 'Wallet',
+          color: '#3B82F6',
+          target_amount: 0,
+          initial_balance: 0,
+        });
+      }
+    }
+  }, [isOpen, pocketToEdit]);
+
+  const onSubmit = async (data: PocketFormData) => {
+    setIsSubmitting(true);
+    let success = false;
+    if (isEditing && pocketToEdit) {
+      success = await updatePocket(pocketToEdit.id, data);
+    } else {
+      success = await createPocket(data);
+    }
+    setIsSubmitting(false);
+    if (success) {
+      onClose();
+    }
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isEditing ? 'Edit Kantong Dana' : 'Buat Kantong Dana Baru'}
+      description={
+        isEditing
+          ? 'Perbarui rincian atau target kantong ini.'
+          : 'Alokasikan pos uang baru untuk mengatur keuangan.'
+      }
+      maxWidth="md"
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
+        {/* Nama Kantong & Deskripsi */}
+        <Input
+          label="Nama Kantong"
+          placeholder="Contoh: Tabungan Laptop, Dana Liburan"
+          error={errors.name?.message}
+          {...register('name')}
+          autoFocus
+        />
+
+        <Input
+          label="Deskripsi (Opsional)"
+          placeholder="Tujuan atau catatan alokasi kantong ini"
+          error={errors.description?.message}
+          {...register('description')}
+        />
+
+        {/* Target Amount & Initial Balance in 2 cols */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Controller
+            name="target_amount"
+            control={control}
+            render={({ field }) => (
+              <RupiahInput
+                label="Target Menabung (Opsional)"
+                value={field.value}
+                onChange={field.onChange}
+                placeholder="0"
+              />
+            )}
+          />
+
+          {!isEditing && (
+            <Controller
+              name="initial_balance"
+              control={control}
+              render={({ field }) => (
+                <RupiahInput
+                  label="Saldo Awal (Opsional)"
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="0"
+                />
+              )}
+            />
+          )}
+        </div>
+
+        {/* Color Picker */}
+        <ColorPicker
+          label="Pilih Warna Kantong"
+          value={selectedColor}
+          onChange={(color) => setValue('color', color)}
+        />
+
+        {/* Compact Icon Picker */}
+        <IconPicker
+          label="Pilih Icon Kantong"
+          value={selectedIcon}
+          onChange={(icon) => setValue('icon', icon)}
+        />
+
+        {/* Buttons */}
+        <div className="flex justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+          <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            isLoading={isSubmitting}
+            leftIcon={<Wallet className="h-4 w-4" />}
+          >
+            {isEditing ? 'Simpan Perubahan' : 'Buat Kantong'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
