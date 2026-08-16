@@ -151,15 +151,18 @@ export function IncomeModal({ isOpen, onClose, defaultPocketId }: IncomeModalPro
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
+        {/* Sticky Action Buttons */}
+        <div className="sticky bottom-0 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm pt-3 pb-1 -mx-4 -mb-4 px-4 sm:-mx-6 sm:-mb-6 sm:px-6 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-end gap-2.5">
+          <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
             Batal
           </Button>
           <Button
             type="submit"
             variant="income"
+            size="sm"
             isLoading={isSubmitting}
             leftIcon={<ArrowDownLeft className="h-4 w-4" />}
+            className="font-semibold shadow-md shadow-emerald-500/20"
           >
             Simpan Pemasukan
           </Button>

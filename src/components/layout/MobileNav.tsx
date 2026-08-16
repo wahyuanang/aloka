@@ -38,7 +38,7 @@ export function MobileNav() {
             key={item.name}
             href={item.href}
             className={cn(
-              'flex flex-1 flex-col items-center justify-center py-1.5 text-[10px] font-semibold transition-colors',
+              'flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-semibold transition-colors min-h-[44px]',
               isActive
                 ? 'text-blue-600 dark:text-blue-400 font-bold'
                 : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'

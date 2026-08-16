@@ -23,7 +23,7 @@ export function Modal({
   maxWidth = 'md',
   showCloseButton = true,
 }: ModalProps) {
-  // Close on escape key
+  // Lock background scroll when modal is active
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -36,7 +36,7 @@ export function Modal({
     }
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     };
   }, [isOpen, onClose]);
 
@@ -51,46 +51,54 @@ export function Modal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 pt-6 sm:pt-10 overflow-y-auto">
-      {/* Backdrop */}
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 overflow-hidden"
+    >
+      {/* Fixed Backdrop Overlay */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-black/65 backdrop-blur-sm transition-opacity animate-in fade-in duration-150"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      {/* Modal Dialog with top alignment and internal scroll support */}
+      {/* Modal Dialog Card (Centered, high z-index, guaranteed responsive width & height) */}
       <div
         className={cn(
-          'relative z-50 flex max-h-[85vh] w-full flex-col overflow-hidden rounded-3xl bg-white p-5 sm:p-6 text-left shadow-2xl transition-all dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 animate-in fade-in zoom-in-95 duration-150 mb-6',
+          'relative z-[101] flex max-h-[88vh] w-full flex-col overflow-hidden rounded-3xl bg-white shadow-2xl transition-all dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 animate-in fade-in zoom-in-95 duration-150',
           maxWidths[maxWidth]
         )}
       >
-        {/* Header (Sticky top inside modal) */}
-        <div className="flex shrink-0 items-start justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800/80">
-          <div className="pr-4">
-            {title && (
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-                {title}
-              </h2>
-            )}
-            {description && (
-              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                {description}
-              </p>
+        {/* Modal Header */}
+        {(title || showCloseButton) && (
+          <div className="flex shrink-0 items-start justify-between p-4 sm:p-6 pb-3 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/50">
+            <div className="pr-4 min-w-0">
+              {title && (
+                <h2 className="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100 truncate">
+                  {title}
+                </h2>
+              )}
+              {description && (
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2">
+                  {description}
+                </p>
+              )}
+            </div>
+            {showCloseButton && (
+              <button
+                onClick={onClose}
+                className="shrink-0 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors"
+                aria-label="Tutup modal"
+              >
+                <X className="h-5 w-5" />
+              </button>
             )}
           </div>
-          {showCloseButton && (
-            <button
-              onClick={onClose}
-              className="shrink-0 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          )}
-        </div>
+        )}
 
-        {/* Scrollable Form Body */}
-        <div className="mt-3.5 flex-1 overflow-y-auto pr-1">
+        {/* Modal Body with internal scrolling */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 overscroll-contain">
           {children}
         </div>
       </div>
