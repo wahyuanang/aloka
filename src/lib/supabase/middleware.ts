@@ -44,8 +44,7 @@ export async function updateSession(request: NextRequest) {
     const isAuthPage = 
       request.nextUrl.pathname.startsWith('/login') ||
       request.nextUrl.pathname.startsWith('/register') ||
-      request.nextUrl.pathname.startsWith('/forgot-password') ||
-      request.nextUrl.pathname.startsWith('/reset-password');
+      request.nextUrl.pathname.startsWith('/forgot-password');
 
     const isDashboardPage =
       request.nextUrl.pathname.startsWith('/dashboard') ||
@@ -55,28 +54,20 @@ export async function updateSession(request: NextRequest) {
       request.nextUrl.pathname.startsWith('/history') ||
       request.nextUrl.pathname.startsWith('/settings');
 
-    // If user is not authenticated and trying to access protected page
+    // If user is not authenticated and trying to access protected dashboard page
     if (!user && isDashboardPage) {
       const url = request.nextUrl.clone();
       url.pathname = '/login';
       return NextResponse.redirect(url);
     }
 
-    // If user is logged in and trying to access auth page
+    // If user is logged in and trying to access login/register
     if (user && isAuthPage) {
       const url = request.nextUrl.clone();
       url.pathname = '/dashboard';
       return NextResponse.redirect(url);
     }
-
-    // Redirect root path to dashboard or login
-    if (request.nextUrl.pathname === '/') {
-      const url = request.nextUrl.clone();
-      url.pathname = user ? '/dashboard' : '/login';
-      return NextResponse.redirect(url);
-    }
   } catch {
-    // If any error occurs in middleware (e.g. invalid credentials or network issue), pass gracefully
     return supabaseResponse;
   }
 
