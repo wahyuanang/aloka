@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
 
@@ -23,6 +24,12 @@ export function Modal({
   maxWidth = 'md',
   showCloseButton = true,
 }: ModalProps) {
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // Lock background scroll when modal is active
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -40,7 +47,7 @@ export function Modal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   const maxWidths = {
     sm: 'max-w-sm',
@@ -50,23 +57,25 @@ export function Modal({
     '2xl': 'max-w-2xl',
   };
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 overflow-hidden"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 overflow-hidden pointer-events-auto"
+      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
     >
       {/* Fixed Backdrop Overlay */}
       <div
         className="fixed inset-0 bg-black/65 backdrop-blur-sm transition-opacity animate-in fade-in duration-150"
         onClick={onClose}
         aria-hidden="true"
+        style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
       />
 
-      {/* Modal Dialog Card (Centered, high z-index, guaranteed responsive width & height) */}
+      {/* Modal Dialog Card (Centered in viewport via React Portal) */}
       <div
         className={cn(
-          'relative z-[101] flex max-h-[88vh] w-full flex-col overflow-hidden rounded-3xl bg-white shadow-2xl transition-all dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 animate-in fade-in zoom-in-95 duration-150',
+          'relative z-[10000] flex max-h-[88vh] w-full flex-col overflow-hidden rounded-3xl bg-white shadow-2xl transition-all dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 animate-in fade-in zoom-in-95 duration-150',
           maxWidths[maxWidth]
         )}
       >
@@ -104,4 +113,6 @@ export function Modal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
