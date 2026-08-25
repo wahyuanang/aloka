@@ -34,6 +34,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           <select
             id={selectId}
             ref={ref}
+            suppressHydrationWarning
             className={cn(
               'flex h-10 w-full appearance-none rounded-xl border border-zinc-200 bg-white px-3.5 py-2 pr-10 text-sm text-zinc-900 shadow-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-100 dark:focus:border-blue-500',
               error && 'border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500',

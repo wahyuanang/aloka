@@ -35,10 +35,13 @@ import {
   Cell,
 } from 'recharts';
 
+import { PeriodFilterPills } from '@/components/shared/PeriodFilterPills';
+
 export default function DashboardPage() {
   const { pockets, categories, unifiedActivities, summary, period, isLoading } = useFinance();
   const [isPocketModalOpen, setIsPocketModalOpen] = React.useState(false);
   const [isQuickActionOpen, setIsQuickActionOpen] = React.useState(false);
+  const [quickActionType, setQuickActionType] = React.useState<'income' | 'expense' | 'transfer' | null>(null);
 
   // Prepare Category Spending Chart Data
   const categoryExpenseData = React.useMemo(() => {
@@ -84,95 +87,164 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
-      {/* 1. TOP METRICS SECTION */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        {/* Total Balance Card */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-6 text-white shadow-xl shadow-blue-500/15 transition-all hover:shadow-2xl hover:shadow-blue-500/20">
+    <div className="space-y-6 sm:space-y-8">
+      {/* MOBILE NATIVE GREETING & HERO CARD */}
+      <div className="sm:hidden space-y-2">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-xs font-medium text-zinc-400">Selamat Datang 👋</div>
+            <h2 className="text-lg font-black tracking-tight text-zinc-900 dark:text-zinc-100">
+              {summary.total_balance > 0 ? 'Keuangan Pribadi' : 'Aloka Finance'}
+            </h2>
+          </div>
+        </div>
+        <PeriodFilterPills />
+      </div>
+
+      {/* 1. TOP METRICS & MOBILE APP HERO CARD */}
+      <section className="space-y-4">
+        {/* Main Wallet Hero Card */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-800 p-5 sm:p-7 text-white shadow-xl shadow-blue-500/20 transition-all">
           <div className="flex items-center justify-between opacity-90">
-            <span className="text-xs font-semibold uppercase tracking-wider text-blue-100">
-              Total Balance
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-blue-100">
+              Total Balance Aloka
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 backdrop-blur-md">
-              <Wallet className="h-5 w-5 text-blue-100" />
+            <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur-md">
+              <Wallet className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
             </div>
           </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-black tracking-tight font-number">
+
+          <div className="mt-2.5 sm:mt-4">
+            <div className="text-2xl sm:text-4xl font-black tracking-tight font-number truncate">
               {formatRupiah(summary.total_balance)}
             </div>
             <p className="mt-1 text-xs text-blue-100/80">
-              Tersebar di {pockets.length} kantong aktif
+              Terbagi dalam {pockets.length} pos kantong aktif
             </p>
           </div>
-          {/* Subtle background decoration */}
-          <div className="absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-white/5 blur-xl pointer-events-none" />
+
+          {/* Mobile-only Compact Stats Row inside Card */}
+          <div className="sm:hidden mt-3.5 pt-3 border-t border-white/20 grid grid-cols-3 gap-1 text-center">
+            <div className="min-w-0">
+              <span className="text-[10px] text-emerald-200 font-bold uppercase tracking-wide block">Masuk</span>
+              <span className="text-xs font-black text-white font-number truncate block">+{formatRupiah(summary.total_income)}</span>
+            </div>
+            <div className="min-w-0 border-x border-white/15 px-1">
+              <span className="text-[10px] text-rose-200 font-bold uppercase tracking-wide block">Keluar</span>
+              <span className="text-xs font-black text-white font-number truncate block">-{formatRupiah(summary.total_expense)}</span>
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] text-violet-200 font-bold uppercase tracking-wide block">Ditabung</span>
+              <span className="text-xs font-black text-white font-number truncate block">{formatRupiah(summary.total_saved)}</span>
+            </div>
+          </div>
+
+          {/* Quick Action Embedded Buttons inside Card */}
+          <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-white/20 grid grid-cols-3 gap-2">
+            <button
+              onClick={() => {
+                setQuickActionType('income');
+                setIsQuickActionOpen(true);
+              }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-2xl bg-white/15 py-2.5 px-2 backdrop-blur-md hover:bg-white/25 active:scale-95 transition-all text-xs font-bold"
+            >
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400 text-zinc-900 shrink-0">
+                <ArrowDownLeft className="h-3.5 w-3.5 stroke-[3]" />
+              </div>
+              <span className="truncate">Pemasukan</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setQuickActionType('expense');
+                setIsQuickActionOpen(true);
+              }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-2xl bg-white/15 py-2.5 px-2 backdrop-blur-md hover:bg-white/25 active:scale-95 transition-all text-xs font-bold"
+            >
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-400 text-zinc-900 shrink-0">
+                <ArrowUpRight className="h-3.5 w-3.5 stroke-[3]" />
+              </div>
+              <span className="truncate">Pengeluaran</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setQuickActionType('transfer');
+                setIsQuickActionOpen(true);
+              }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-2xl bg-white/15 py-2.5 px-2 backdrop-blur-md hover:bg-white/25 active:scale-95 transition-all text-xs font-bold"
+            >
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-300 text-zinc-900 shrink-0">
+                <ArrowRightLeft className="h-3.5 w-3.5 stroke-[3]" />
+              </div>
+              <span className="truncate">Transfer</span>
+            </button>
+          </div>
+
+          <div className="absolute -right-6 -bottom-6 h-32 w-32 rounded-full bg-white/10 blur-2xl pointer-events-none" />
         </div>
 
-        {/* Total Income Card */}
-        <Card className="rounded-3xl border-zinc-200/80 p-6 dark:border-zinc-800/80">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Pemasukan (Income)
-            </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
-              <ArrowDownLeft className="h-5 w-5" />
+        {/* 3 Metric Cards Grid (Desktop / Tablet only) */}
+        <div className="hidden sm:grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
+          {/* Total Income Card */}
+          <Card className="rounded-3xl border-zinc-200/80 p-5 dark:border-zinc-800/80">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Pemasukan (Income)
+              </span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+                <ArrowDownLeft className="h-4 w-4" />
+              </div>
             </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-number">
-              +{formatRupiah(summary.total_income)}
+            <div className="mt-2">
+              <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-number truncate">
+                +{formatRupiah(summary.total_income)}
+              </div>
+              <p className="mt-0.5 text-[11px] text-zinc-400">Periode aktif terpilih</p>
             </div>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              Periode aktif terpilih
-            </p>
-          </div>
-        </Card>
+          </Card>
 
-        {/* Total Expense Card */}
-        <Card className="rounded-3xl border-zinc-200/80 p-6 dark:border-zinc-800/80">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Pengeluaran (Expense)
-            </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
-              <ArrowUpRight className="h-5 w-5" />
+          {/* Total Expense Card */}
+          <Card className="rounded-3xl border-zinc-200/80 p-5 dark:border-zinc-800/80">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Pengeluaran (Expense)
+              </span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+                <ArrowUpRight className="h-4 w-4" />
+              </div>
             </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400 font-number">
-              -{formatRupiah(summary.total_expense)}
+            <div className="mt-2">
+              <div className="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400 font-number truncate">
+                -{formatRupiah(summary.total_expense)}
+              </div>
+              <p className="mt-0.5 text-[11px] text-zinc-400">Dari alokasi kantong dana</p>
             </div>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              Dari alokasi kantong dana
-            </p>
-          </div>
-        </Card>
+          </Card>
 
-        {/* Total Saved Card */}
-        <Card className="rounded-3xl border-zinc-200/80 p-6 dark:border-zinc-800/80">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Total Ditabung
-            </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400">
-              <PiggyBank className="h-5 w-5" />
+          {/* Total Saved Card */}
+          <Card className="rounded-3xl border-zinc-200/80 p-5 dark:border-zinc-800/80">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Total Ditabung
+              </span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400">
+                <PiggyBank className="h-4 w-4" />
+              </div>
             </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-extrabold text-violet-600 dark:text-violet-400 font-number">
-              {formatRupiah(summary.total_saved)}
+            <div className="mt-2">
+              <div className="text-xl sm:text-2xl font-black text-violet-600 dark:text-violet-400 font-number truncate">
+                {formatRupiah(summary.total_saved)}
+              </div>
+              <p className="mt-0.5 text-[11px] text-zinc-400">Disisihkan ke kantong target</p>
             </div>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              Disisihkan ke kantong target
-            </p>
-          </div>
-        </Card>
+          </Card>
+        </div>
       </section>
 
       {/* 2. POCKET OVERVIEW SECTION */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
               Kantong Dana (Pockets)
@@ -181,17 +253,18 @@ export default function DashboardPage() {
               Alokasi dan saldo masing-masing pos keuangan Anda
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setIsPocketModalOpen(true)}
               leftIcon={<Plus className="h-3.5 w-3.5" />}
+              className="text-xs"
             >
               Kantong Baru
             </Button>
             <Link href="/pockets">
-              <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+              <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />} className="text-xs">
                 Lihat Semua
               </Button>
             </Link>
@@ -396,7 +469,7 @@ export default function DashboardPage() {
 
       {/* 4. RECENT TRANSACTIONS & ACTIVITIES */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
               Aktivitas Finansial Terbaru
@@ -405,17 +478,18 @@ export default function DashboardPage() {
               Riwayat pemasukan, pengeluaran & tabungan terakhir
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               variant="primary"
               size="sm"
               onClick={() => setIsQuickActionOpen(true)}
               leftIcon={<Plus className="h-4 w-4" />}
+              className="text-xs"
             >
               Catat Transaksi
             </Button>
             <Link href="/transactions">
-              <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+              <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />} className="text-xs">
                 Buka Transaksi
               </Button>
             </Link>
@@ -523,7 +597,11 @@ export default function DashboardPage() {
       />
       <QuickActionModal
         isOpen={isQuickActionOpen}
-        onClose={() => setIsQuickActionOpen(false)}
+        onClose={() => {
+          setIsQuickActionOpen(false);
+          setQuickActionType(null);
+        }}
+        defaultAction={quickActionType}
       />
     </div>
   );

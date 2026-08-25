@@ -35,7 +35,7 @@ export default function PocketsPage() {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 w-full max-w-full overflow-hidden">
+    <div className="space-y-6 sm:space-y-8 w-full max-w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 w-full">
         <div>
@@ -60,7 +60,7 @@ export default function PocketsPage() {
       </div>
 
       {/* Summary Banner */}
-      <div className="w-full max-w-full rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-700 p-5 sm:p-8 text-white shadow-xl shadow-blue-500/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 overflow-hidden">
+      <div className="w-full max-w-full rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-700 p-5 sm:p-8 text-white shadow-xl shadow-blue-500/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6">
         <div className="min-w-0 flex-1">
           <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-blue-100">
             Total Alokasi Seluruh Kantong
@@ -105,7 +105,7 @@ export default function PocketsPage() {
           {pockets.map((pocket) => (
             <div
               key={pocket.id}
-              className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 sm:p-6 shadow-sm transition-all hover:shadow-md dark:border-zinc-800/80 dark:bg-zinc-900 w-full max-w-full overflow-hidden"
+              className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 sm:p-6 shadow-sm transition-all hover:shadow-md active:scale-[0.99] dark:border-zinc-800/80 dark:bg-zinc-900 w-full max-w-full"
             >
               <div>
                 {/* Header: Icon, Name & Actions */}
@@ -158,10 +158,21 @@ export default function PocketsPage() {
                 </div>
 
                 {/* Saldo Current */}
-                <div className="mt-5 sm:mt-6 rounded-2xl bg-zinc-50/80 p-3.5 sm:p-4 dark:bg-zinc-800/40">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                    Saldo Tersedia
-                  </span>
+                <div className="mt-5 sm:mt-6 rounded-2xl bg-zinc-50/80 p-3.5 sm:p-4 dark:bg-zinc-800/40 relative group/saldo">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                      Saldo Tersedia
+                    </span>
+                    <button
+                      onClick={() => {
+                        setPocketToEdit(pocket);
+                        setIsPocketModalOpen(true);
+                      }}
+                      className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                    >
+                      <Edit2 className="h-3 w-3" /> Edit Nominal
+                    </button>
+                  </div>
                   <div className="text-xl sm:text-2xl font-black font-number text-zinc-900 dark:text-zinc-50 mt-0.5 truncate">
                     {formatRupiah(pocket.current_balance)}
                   </div>
@@ -172,11 +183,11 @@ export default function PocketsPage() {
                 </div>
 
                 {/* Target Progress Bar */}
-                {pocket.target_amount > 0 && (
+                {pocket.target_amount > 0 ? (
                   <div className="mt-4 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 truncate">
-                        <Target className="h-3.5 w-3.5 shrink-0" />
+                        <Target className="h-3.5 w-3.5 shrink-0 text-blue-500" />
                         <span className="truncate">Target: {formatRupiah(pocket.target_amount)}</span>
                       </div>
                       <span className="font-bold text-blue-600 dark:text-blue-400 shrink-0 ml-2">
@@ -192,6 +203,18 @@ export default function PocketsPage() {
                         }}
                       />
                     </div>
+                  </div>
+                ) : (
+                  <div className="mt-3 text-right">
+                    <button
+                      onClick={() => {
+                        setPocketToEdit(pocket);
+                        setIsPocketModalOpen(true);
+                      }}
+                      className="text-[11px] font-medium text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors inline-flex items-center gap-1"
+                    >
+                      <Target className="h-3 w-3" /> + Pasang Target Menabung
+                    </button>
                   </div>
                 )}
               </div>

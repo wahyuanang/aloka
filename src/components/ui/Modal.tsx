@@ -61,7 +61,7 @@ export function Modal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 overflow-hidden pointer-events-auto"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 max-sm:items-end max-sm:p-0 overflow-hidden pointer-events-auto"
       style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
     >
       {/* Fixed Backdrop Overlay */}
@@ -72,13 +72,18 @@ export function Modal({
         style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
       />
 
-      {/* Modal Dialog Card (Centered in viewport via React Portal) */}
+      {/* Modal Dialog Card (Centered in Desktop, Bottom Sheet in Mobile) */}
       <div
         className={cn(
-          'relative z-[10000] flex max-h-[88vh] w-full flex-col overflow-hidden rounded-3xl bg-white shadow-2xl transition-all dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 animate-in fade-in zoom-in-95 duration-150',
+          'relative z-[10000] flex max-h-[88vh] max-sm:max-h-[85vh] w-full flex-col overflow-hidden rounded-3xl max-sm:rounded-t-[28px] max-sm:rounded-b-none bg-white shadow-2xl transition-all dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 animate-in fade-in zoom-in-95 max-sm:animate-slide-up-mobile duration-150',
           maxWidths[maxWidth]
         )}
       >
+        {/* Mobile Drag Indicator Handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0">
+          <div className="w-12 h-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+        </div>
+
         {/* Modal Header */}
         {(title || showCloseButton) && (
           <div className="flex shrink-0 items-start justify-between p-4 sm:p-6 pb-3 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/50">
@@ -107,7 +112,7 @@ export function Modal({
         )}
 
         {/* Modal Body with internal scrolling */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 overscroll-contain">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 overscroll-contain pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
           {children}
         </div>
       </div>

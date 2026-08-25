@@ -24,31 +24,40 @@ export function MobileNav() {
   ];
 
   return (
-    <nav
-      aria-label="Navigasi Mobile"
-      className="fixed bottom-0 left-0 right-0 z-30 flex h-16 items-center justify-around border-t border-zinc-200/80 bg-white/95 px-2 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/95 lg:hidden shadow-lg"
-    >
-      {bottomNavItems.map((item) => {
-        const isActive =
-          pathname === item.href ||
-          (item.href !== '/dashboard' && pathname.startsWith(item.href));
-        const Icon = item.icon;
-        return (
-          <Link
-            key={item.name}
-            href={item.href}
-            className={cn(
-              'flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-semibold transition-colors min-h-[44px]',
-              isActive
-                ? 'text-blue-600 dark:text-blue-400 font-bold'
-                : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
-            )}
-          >
-            <Icon className={cn('h-5 w-5 mb-0.5', isActive && 'stroke-[2.5] text-blue-600 dark:text-blue-400')} />
-            <span>{item.name}</span>
-          </Link>
-        );
-      })}
-    </nav>
+    <div className="fixed bottom-3.5 left-3 right-3 z-30 lg:hidden max-w-md mx-auto pointer-events-none">
+      <nav
+        aria-label="Navigasi Mobile Floating"
+        className="pointer-events-auto flex items-center justify-around rounded-full border border-white/60 dark:border-zinc-800/90 bg-white/85 dark:bg-zinc-900/85 p-1.5 backdrop-blur-2xl shadow-[0_12px_35px_rgba(0,0,0,0.12)] dark:shadow-[0_12px_35px_rgba(0,0,0,0.6)] touch-app-element"
+      >
+        {bottomNavItems.map((item) => {
+          const isActive =
+            pathname === item.href ||
+            (item.href !== '/dashboard' && pathname.startsWith(item.href));
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.name}
+              href={item.href}
+              className={cn(
+                'relative flex flex-1 flex-col items-center justify-center py-1.5 text-[10px] font-bold transition-all duration-200 active:scale-90 rounded-full min-h-[44px]',
+                isActive
+                  ? 'text-white'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+              )}
+            >
+              {isActive && (
+                <span className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md shadow-blue-500/25 animate-fade-in -z-10" />
+              )}
+              <div className="flex h-5 w-5 items-center justify-center transition-transform">
+                <Icon className={cn('h-4 w-4 stroke-[2.2]', isActive && 'scale-110 stroke-[2.8] text-white')} />
+              </div>
+              <span className={cn('mt-0.5 tracking-tight text-[10px]', isActive ? 'font-black text-white' : 'font-semibold')}>
+                {item.name}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
   );
 }

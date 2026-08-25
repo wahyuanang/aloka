@@ -5,7 +5,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { pocketSchema, PocketFormData } from '@/lib/validations/finance';
 import { useFinance } from '@/context/FinanceContext';
-import { Pocket } from '@/types/finance';
+import { Pocket, PocketWithBalance } from '@/types/finance';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -17,7 +17,7 @@ import { Wallet } from 'lucide-react';
 interface PocketModalProps {
   isOpen: boolean;
   onClose: () => void;
-  pocketToEdit?: Pocket | null;
+  pocketToEdit?: Pocket | PocketWithBalance | null;
 }
 
 export function PocketModal({ isOpen, onClose, pocketToEdit }: PocketModalProps) {
@@ -51,13 +51,18 @@ export function PocketModal({ isOpen, onClose, pocketToEdit }: PocketModalProps)
   React.useEffect(() => {
     if (isOpen) {
       if (pocketToEdit) {
+        const displayBalance =
+          'current_balance' in pocketToEdit
+            ? pocketToEdit.current_balance
+            : Number(pocketToEdit.initial_balance || 0);
+
         reset({
           name: pocketToEdit.name,
           description: pocketToEdit.description || '',
           icon: pocketToEdit.icon || 'Wallet',
           color: pocketToEdit.color || '#3B82F6',
           target_amount: Number(pocketToEdit.target_amount || 0),
-          initial_balance: Number(pocketToEdit.initial_balance || 0),
+          initial_balance: Math.max(0, displayBalance),
         });
       } else {
         reset({
@@ -70,13 +75,22 @@ export function PocketModal({ isOpen, onClose, pocketToEdit }: PocketModalProps)
         });
       }
     }
-  }, [isOpen, pocketToEdit]);
+  }, [isOpen, pocketToEdit, reset]);
 
   const onSubmit = async (data: PocketFormData) => {
     setIsSubmitting(true);
     let success = false;
     if (isEditing && pocketToEdit) {
-      success = await updatePocket(pocketToEdit.id, data);
+      let finalInitialBalance = Number(data.initial_balance || 0);
+      if ('current_balance' in pocketToEdit) {
+        const netActivity = pocketToEdit.current_balance - Number(pocketToEdit.initial_balance || 0);
+        finalInitialBalance = Number(data.initial_balance || 0) - netActivity;
+      }
+
+      success = await updatePocket(pocketToEdit.id, {
+        ...data,
+        initial_balance: finalInitialBalance,
+      });
     } else {
       success = await createPocket(data);
     }
@@ -93,7 +107,7 @@ export function PocketModal({ isOpen, onClose, pocketToEdit }: PocketModalProps)
       title={isEditing ? 'Edit Kantong Dana' : 'Buat Kantong Dana Baru'}
       description={
         isEditing
-          ? 'Perbarui rincian atau target kantong ini.'
+          ? 'Perbarui rincian, nominal saldo, atau target kantong ini.'
           : 'Alokasikan pos uang baru untuk mengatur keuangan.'
       }
       maxWidth="md"
@@ -130,20 +144,18 @@ export function PocketModal({ isOpen, onClose, pocketToEdit }: PocketModalProps)
             )}
           />
 
-          {!isEditing && (
-            <Controller
-              name="initial_balance"
-              control={control}
-              render={({ field }) => (
-                <RupiahInput
-                  label="Saldo Awal (Opsional)"
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder="0"
-                />
-              )}
-            />
-          )}
+          <Controller
+            name="initial_balance"
+            control={control}
+            render={({ field }) => (
+              <RupiahInput
+                label={isEditing ? 'Saldo Kantong Saat Ini' : 'Saldo Awal Kantong'}
+                value={field.value}
+                onChange={field.onChange}
+                placeholder="0"
+              />
+            )}
+          />
         </div>
 
         {/* Color Picker */}

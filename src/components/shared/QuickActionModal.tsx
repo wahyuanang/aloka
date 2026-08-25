@@ -10,12 +10,21 @@ import { TransferModal } from '@/components/forms/TransferModal';
 interface QuickActionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultAction?: 'income' | 'expense' | 'transfer' | null;
 }
 
-export function QuickActionModal({ isOpen, onClose }: QuickActionModalProps) {
+export function QuickActionModal({ isOpen, onClose, defaultAction = null }: QuickActionModalProps) {
   const [activeAction, setActiveAction] = React.useState<'income' | 'expense' | 'transfer' | null>(
-    null
+    defaultAction
   );
+
+  React.useEffect(() => {
+    if (isOpen) {
+      setActiveAction(defaultAction);
+    } else {
+      setActiveAction(null);
+    }
+  }, [isOpen, defaultAction]);
 
   const handleSelect = (action: 'income' | 'expense' | 'transfer') => {
     setActiveAction(action);

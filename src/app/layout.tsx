@@ -105,7 +105,7 @@ export default function RootLayout({
         <link rel="shortcut icon" href="/icons/icon-192.png" type="image/png" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
-      <body className="min-h-screen bg-zinc-50 font-sans antialiased text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50 selection:bg-blue-500 selection:text-white">
+      <body suppressHydrationWarning className="min-h-screen bg-zinc-50 font-sans antialiased text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50 selection:bg-blue-500 selection:text-white">
         <ThemeProvider>
           <PWAProvider>
             {children}

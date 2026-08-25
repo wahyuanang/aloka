@@ -10,6 +10,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { QuickActionModal } from '@/components/shared/QuickActionModal';
+import { PeriodFilterPills } from '@/components/shared/PeriodFilterPills';
 import { Transaction } from '@/types/finance';
 import {
   Search,
@@ -130,6 +131,41 @@ export default function TransactionsPage() {
         </Button>
       </div>
 
+      {/* Mobile Period & Type Filter Tabs Slider */}
+      <PeriodFilterPills className="sm:hidden" />
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button
+          onClick={() => setTypeFilter('all')}
+          className={`rounded-xl px-4 py-2 text-xs font-bold shrink-0 transition-all active:scale-95 ${
+            typeFilter === 'all'
+              ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
+              : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+          }`}
+        >
+          Semua Tipe
+        </button>
+        <button
+          onClick={() => setTypeFilter('income')}
+          className={`rounded-xl px-4 py-2 text-xs font-bold shrink-0 transition-all active:scale-95 ${
+            typeFilter === 'income'
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+          }`}
+        >
+          + Pemasukan
+        </button>
+        <button
+          onClick={() => setTypeFilter('expense')}
+          className={`rounded-xl px-4 py-2 text-xs font-bold shrink-0 transition-all active:scale-95 ${
+            typeFilter === 'expense'
+              ? 'bg-rose-600 text-white shadow-sm'
+              : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+          }`}
+        >
+          - Pengeluaran
+        </button>
+      </div>
+
       {/* Filter & Search Bar */}
       <Card className="rounded-2xl p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -236,7 +272,7 @@ export default function TransactionsPage() {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block rounded-2xl border border-zinc-200/80 bg-white overflow-hidden shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900">
+          <div className="hidden md:block rounded-2xl border border-zinc-200/80 bg-white overflow-clip shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900">
             <table className="w-full text-left text-xs">
               <thead className="bg-zinc-50 border-b border-zinc-100 dark:bg-zinc-800/50 dark:border-zinc-800 text-zinc-500 uppercase tracking-wider font-semibold">
                 <tr>
@@ -340,7 +376,7 @@ export default function TransactionsPage() {
               return (
                 <Card key={tx.id} className="p-4 rounded-2xl">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-xl shrink-0 ${
                           isIncome
@@ -354,19 +390,19 @@ export default function TransactionsPage() {
                           <ArrowUpRight className="h-5 w-5 stroke-[2.5]" />
                         )}
                       </div>
-                      <div>
-                        <div className="font-bold text-sm text-zinc-900 dark:text-zinc-100">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-sm text-zinc-900 dark:text-zinc-100 truncate">
                           {tx.title}
                         </div>
-                        <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-400">
-                          <span>{pocket?.name}</span>
+                        <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-400 truncate">
+                          <span className="truncate">{pocket?.name}</span>
                           <span>•</span>
-                          <span>{cat?.name}</span>
+                          <span className="truncate">{cat?.name}</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <div
                         className={`font-bold font-number text-sm ${
                           isIncome

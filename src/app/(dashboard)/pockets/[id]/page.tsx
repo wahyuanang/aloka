@@ -89,20 +89,22 @@ export default function PocketDetailPage() {
           </Button>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-full">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setIsEditModalOpen(true)}
             leftIcon={<Edit2 className="h-3.5 w-3.5" />}
+            className="shrink-0"
           >
-            Edit Kantong
+            Edit Nominal & Target
           </Button>
           <Button
             variant="income"
             size="sm"
             onClick={() => setIsIncomeModalOpen(true)}
             leftIcon={<ArrowDownLeft className="h-4 w-4" />}
+            className="shrink-0"
           >
             + Pemasukan
           </Button>
@@ -111,6 +113,7 @@ export default function PocketDetailPage() {
             size="sm"
             onClick={() => setIsExpenseModalOpen(true)}
             leftIcon={<ArrowUpRight className="h-4 w-4" />}
+            className="shrink-0"
           >
             - Pengeluaran
           </Button>
@@ -119,6 +122,7 @@ export default function PocketDetailPage() {
             size="sm"
             onClick={() => setIsTransferModalOpen(true)}
             leftIcon={<ArrowRightLeft className="h-4 w-4" />}
+            className="shrink-0"
           >
             → Menabung / Transfer
           </Button>
@@ -127,38 +131,46 @@ export default function PocketDetailPage() {
 
       {/* Main Pocket Banner */}
       <div
-        className="rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden"
+        className="rounded-3xl p-6 sm:p-8 text-white shadow-xl relative"
         style={{
           background: `linear-gradient(135deg, ${pocket.color} 0%, #1e1b4b 100%)`,
         }}
       >
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner text-white">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner text-white shrink-0">
               <IconRenderer name={pocket.icon} size={32} />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight truncate">
                   {pocket.name}
                 </h1>
                 {pocket.is_default && (
-                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md">
+                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md shrink-0">
                     Kantong Utama
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-sm text-white/80 max-w-md">
+              <p className="mt-1 text-sm text-white/80 max-w-md line-clamp-2">
                 {pocket.description || 'Kantong Alokasi Keuangan'}
               </p>
             </div>
           </div>
 
-          <div className="text-left md:text-right bg-white/10 md:bg-transparent p-4 md:p-0 rounded-2xl backdrop-blur-sm md:backdrop-blur-none">
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
-              Saldo Saat Ini
-            </span>
-            <div className="text-3xl sm:text-4xl font-black font-number mt-0.5 tracking-tight">
+          <div className="text-left md:text-right bg-white/10 md:bg-transparent p-4 md:p-0 rounded-2xl backdrop-blur-sm md:backdrop-blur-none flex flex-col justify-between">
+            <div className="flex items-center justify-between md:justify-end gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
+                Saldo Saat Ini
+              </span>
+              <button
+                onClick={() => setIsEditModalOpen(true)}
+                className="text-xs text-white/90 hover:text-white underline font-semibold flex items-center gap-1"
+              >
+                <Edit2 className="h-3 w-3" /> Edit
+              </button>
+            </div>
+            <div className="text-3xl sm:text-4xl font-black font-number mt-0.5 tracking-tight truncate">
               {formatRupiah(pocket.current_balance)}
             </div>
           </div>

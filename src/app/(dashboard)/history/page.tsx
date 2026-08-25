@@ -9,6 +9,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { QuickActionModal } from '@/components/shared/QuickActionModal';
+import { PeriodFilterPills } from '@/components/shared/PeriodFilterPills';
 import { UnifiedActivity } from '@/types/finance';
 import {
   History as HistoryIcon,
@@ -102,8 +103,9 @@ export default function HistoryPage() {
         </Button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2">
+      {/* Filter Tabs & Mobile Period Slider */}
+      <PeriodFilterPills className="sm:hidden" />
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <span className="text-xs font-semibold text-zinc-400 flex items-center gap-1 shrink-0 mr-1">
           <Filter className="h-3.5 w-3.5" /> Filter:
         </span>
@@ -194,7 +196,7 @@ export default function HistoryPage() {
                 </div>
 
                 {/* Date Group Card */}
-                <Card className="rounded-2xl divide-y divide-zinc-100 dark:divide-zinc-800/80 p-0 overflow-hidden shadow-sm">
+                <Card className="rounded-2xl divide-y divide-zinc-100 dark:divide-zinc-800/80 p-0 overflow-clip shadow-sm">
                   <div className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
                     {group.items.map((activity) => (
                       <div
@@ -202,7 +204,7 @@ export default function HistoryPage() {
                         className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-3 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30 transition-colors"
                       >
                         {/* Left: Type Icon & Info */}
-                        <div className="flex items-start sm:items-center gap-3.5">
+                        <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
                           <div
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                               activity.type === 'income'
@@ -221,8 +223,8 @@ export default function HistoryPage() {
                             )}
                           </div>
 
-                          <div>
-                            <div className="font-bold text-sm text-zinc-900 dark:text-zinc-100">
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold text-sm text-zinc-900 dark:text-zinc-100 truncate">
                               {activity.title}
                             </div>
                             <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
