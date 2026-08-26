@@ -171,7 +171,17 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           if (insertedCategories) categoriesData = insertedCategories as Category[];
         }
 
-        setRawPockets(pocketsData);
+        // Deduplicate duplicate pockets by name if any exist from earlier auto-seeds
+        const uniquePockets: Pocket[] = [];
+        const seenNames = new Set<string>();
+        for (const p of pocketsData) {
+          if (!seenNames.has(p.name)) {
+            seenNames.add(p.name);
+            uniquePockets.push(p);
+          }
+        }
+
+        setRawPockets(uniquePockets);
         setRawCategories(categoriesData);
         setRawTransactions((txRes.data as Transaction[]) || []);
         setRawTransfers((trRes.data as Transfer[]) || []);
@@ -229,6 +239,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   // Calculate Pocket Balances accurately
   const pockets = useMemo<PocketWithBalance[]>(() => {
+    const defaultTargetPocket = rawPockets.find((p) => p.is_default) || rawPockets[0];
+
     return rawPockets.map((pocket) => {
       let incomeSum = 0;
       let expenseSum = 0;
@@ -237,7 +249,10 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       let txCount = 0;
 
       rawTransactions.forEach((tx) => {
-        if (tx.pocket_id === pocket.id) {
+        const pocketExists = rawPockets.some((p) => p.id === tx.pocket_id);
+        const matchesPocket = tx.pocket_id === pocket.id || (!pocketExists && pocket.id === defaultTargetPocket?.id);
+
+        if (matchesPocket) {
           txCount++;
           if (tx.type === 'income') {
             incomeSum += Number(tx.amount);
@@ -360,9 +375,10 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   // Unified Chronological Activity List
   const unifiedActivities = useMemo<UnifiedActivity[]>(() => {
     const list: UnifiedActivity[] = [];
+    const defaultPocket = rawPockets.find((p) => p.is_default) || rawPockets[0];
 
     rawTransactions.forEach((tx) => {
-      const pocket = rawPockets.find((p) => p.id === tx.pocket_id);
+      const pocket = rawPockets.find((p) => p.id === tx.pocket_id) || defaultPocket;
       const cat = rawCategories.find((c) => c.id === tx.category_id);
 
       list.push({
@@ -374,7 +390,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         date: tx.transaction_date,
         created_at: tx.created_at,
         pocket_id: tx.pocket_id,
-        pocket_name: pocket?.name || 'Kantong',
+        pocket_name: pocket?.name || 'Dana Utama',
         pocket_color: pocket?.color || '#3B82F6',
         pocket_icon: pocket?.icon || 'Wallet',
         category_id: tx.category_id,
