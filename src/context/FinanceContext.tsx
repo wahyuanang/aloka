@@ -92,20 +92,91 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         });
         setIsLiveSupabase(true);
 
-        // Fetch from Supabase
+        // Fetch from Supabase filtered specifically by current user's ID
         const [pocketsRes, catRes, txRes, trRes] = await Promise.all([
-          supabase.from('pockets').select('*').order('created_at', { ascending: true }),
-          supabase.from('categories').select('*').order('name', { ascending: true }),
-          supabase.from('transactions').select('*').order('transaction_date', { ascending: false }),
-          supabase.from('transfers').select('*').order('transfer_date', { ascending: false }),
+          supabase
+            .from('pockets')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('created_at', { ascending: true }),
+          supabase
+            .from('categories')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('name', { ascending: true }),
+          supabase
+            .from('transactions')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('transaction_date', { ascending: false }),
+          supabase
+            .from('transfers')
+            .select('*')
+            .eq('user_id', currentUser.id)
+            .order('transfer_date', { ascending: false }),
         ]);
 
-        setRawPockets((pocketsRes.data as Pocket[]) || []);
-        setRawCategories((catRes.data as Category[]) || []);
+        let pocketsData = (pocketsRes.data as Pocket[]) || [];
+        let categoriesData = (catRes.data as Category[]) || [];
+
+        // Auto-seed default pockets if account has no pockets
+        if (pocketsData.length === 0) {
+          const defaultPockets = [
+            {
+              user_id: currentUser.id,
+              name: 'Dana Utama',
+              description: 'Kantong utama alokasi dana',
+              icon: 'Wallet',
+              color: '#3B82F6',
+              target_amount: 0,
+              initial_balance: 0,
+              is_default: true,
+            },
+            {
+              user_id: currentUser.id,
+              name: 'Dana Harian',
+              description: 'Budget konsumsi & pengeluaran harian',
+              icon: 'Utensils',
+              color: '#10B981',
+              target_amount: 0,
+              initial_balance: 0,
+              is_default: false,
+            },
+          ];
+
+          const { data: insertedPockets } = await (supabase.from('pockets') as any)
+            .insert(defaultPockets)
+            .select();
+
+          if (insertedPockets) pocketsData = insertedPockets as Pocket[];
+        }
+
+        // Auto-seed default categories if account has no categories
+        if (categoriesData.length === 0) {
+          const defaultCategories = [
+            { user_id: currentUser.id, name: 'Gaji Pokok', type: 'income', icon: 'Briefcase', color: '#10B981', is_default: true },
+            { user_id: currentUser.id, name: 'Bonus & Freelance', type: 'income', icon: 'Sparkles', color: '#3B82F6', is_default: false },
+            { user_id: currentUser.id, name: 'Lainnya', type: 'income', icon: 'Coins', color: '#64748B', is_default: false },
+            { user_id: currentUser.id, name: 'Makanan & Minuman', type: 'expense', icon: 'Utensils', color: '#F59E0B', is_default: true },
+            { user_id: currentUser.id, name: 'Belanja Kebutuhan', type: 'expense', icon: 'ShoppingBag', color: '#EC4899', is_default: false },
+            { user_id: currentUser.id, name: 'Transportasi', type: 'expense', icon: 'Car', color: '#06B6D4', is_default: false },
+            { user_id: currentUser.id, name: 'Tagihan & Utilities', type: 'expense', icon: 'Receipt', color: '#8B5CF6', is_default: false },
+            { user_id: currentUser.id, name: 'Hiburan & Gaya Hidup', type: 'expense', icon: 'Gamepad2', color: '#F43F5E', is_default: false },
+          ];
+
+          const { data: insertedCategories } = await (supabase.from('categories') as any)
+            .insert(defaultCategories)
+            .select();
+
+          if (insertedCategories) categoriesData = insertedCategories as Category[];
+        }
+
+        setRawPockets(pocketsData);
+        setRawCategories(categoriesData);
         setRawTransactions((txRes.data as Transaction[]) || []);
         setRawTransfers((trRes.data as Transfer[]) || []);
       } else {
-        // Standalone Local Mode (no dummy seed, empty clean slate)
+        // Standalone Local Mode
         setUser({
           id: 'local-user',
           email: 'user@aloka.app',
@@ -113,7 +184,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         });
         setIsLiveSupabase(false);
 
-        // Load from LocalStorage if user previously created any
+        // Load from LocalStorage
         const localPockets = localStorage.getItem('aloka_pockets');
         const localCategories = localStorage.getItem('aloka_categories');
         const localTransactions = localStorage.getItem('aloka_transactions');
@@ -133,7 +204,13 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     loadData();
-  }, [loadData]);
+    const { data: authListener } = supabase.auth.onAuthStateChange(() => {
+      loadData();
+    });
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, [loadData, supabase]);
 
   // Sync to LocalStorage when in local mode
   const syncLocal = (
@@ -530,7 +607,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     data: IncomeFormData | ExpenseFormData
   ): Promise<boolean> => {
     try {
-      if (isLiveSupabase) {
+      if (isLiveSupabase && user) {
         const { data: updated, error } = await (supabase
           .from('transactions') as any)
           .update({
@@ -543,6 +620,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             updated_at: new Date().toISOString(),
           })
           .eq('id', id)
+          .eq('user_id', user.id)
           .select()
           .single();
 
@@ -580,8 +658,12 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   const deleteTransaction = async (id: string): Promise<boolean> => {
     try {
-      if (isLiveSupabase) {
-        const { error } = await supabase.from('transactions').delete().eq('id', id);
+      if (isLiveSupabase && user) {
+        const { error } = await supabase
+          .from('transactions')
+          .delete()
+          .eq('id', id)
+          .eq('user_id', user.id);
         if (error) throw error;
         setRawTransactions((prev) => prev.filter((tx) => tx.id !== id));
       } else {
@@ -601,8 +683,12 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   const deleteTransfer = async (id: string): Promise<boolean> => {
     try {
-      if (isLiveSupabase) {
-        const { error } = await supabase.from('transfers').delete().eq('id', id);
+      if (isLiveSupabase && user) {
+        const { error } = await supabase
+          .from('transfers')
+          .delete()
+          .eq('id', id)
+          .eq('user_id', user.id);
         if (error) throw error;
         setRawTransfers((prev) => prev.filter((tr) => tr.id !== id));
       } else {
@@ -636,11 +722,11 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         updated_at: new Date().toISOString(),
       };
 
-      if (isLiveSupabase) {
+      if (isLiveSupabase && user) {
         const { data: inserted, error } = await (supabase
           .from('pockets') as any)
           .insert({
-            user_id: newPocket.user_id,
+            user_id: user.id,
             name: newPocket.name,
             description: newPocket.description,
             icon: newPocket.icon,
@@ -671,7 +757,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   const updatePocket = async (id: string, data: PocketFormData): Promise<boolean> => {
     try {
-      if (isLiveSupabase) {
+      if (isLiveSupabase && user) {
         const { data: updated, error } = await (supabase
           .from('pockets') as any)
           .update({
@@ -684,6 +770,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             updated_at: new Date().toISOString(),
           })
           .eq('id', id)
+          .eq('user_id', user.id)
           .select()
           .single();
 
@@ -729,8 +816,12 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
-      if (isLiveSupabase) {
-        const { error } = await supabase.from('pockets').delete().eq('id', id);
+      if (isLiveSupabase && user) {
+        const { error } = await supabase
+          .from('pockets')
+          .delete()
+          .eq('id', id)
+          .eq('user_id', user.id);
         if (error) throw error;
         setRawPockets((prev) => prev.filter((p) => p.id !== id));
       } else {
@@ -762,11 +853,11 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         updated_at: new Date().toISOString(),
       };
 
-      if (isLiveSupabase) {
+      if (isLiveSupabase && user) {
         const { data: inserted, error } = await (supabase
           .from('categories') as any)
           .insert({
-            user_id: newCat.user_id,
+            user_id: user.id,
             name: newCat.name,
             type: newCat.type,
             icon: newCat.icon,
@@ -795,7 +886,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   const updateCategory = async (id: string, data: CategoryFormData): Promise<boolean> => {
     try {
-      if (isLiveSupabase) {
+      if (isLiveSupabase && user) {
         const { data: updated, error } = await (supabase
           .from('categories') as any)
           .update({
@@ -805,6 +896,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
             updated_at: new Date().toISOString(),
           })
           .eq('id', id)
+          .eq('user_id', user.id)
           .select()
           .single();
 
@@ -843,8 +935,12 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
-      if (isLiveSupabase) {
-        const { error } = await supabase.from('categories').delete().eq('id', id);
+      if (isLiveSupabase && user) {
+        const { error } = await supabase
+          .from('categories')
+          .delete()
+          .eq('id', id)
+          .eq('user_id', user.id);
         if (error) throw error;
         setRawCategories((prev) => prev.filter((c) => c.id !== id));
       } else {
