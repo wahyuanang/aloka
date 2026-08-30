@@ -140,20 +140,14 @@ export default function PocketsPage() {
                     >
                       <Edit2 className="h-4 w-4" />
                     </button>
-                    {!pocket.is_default ? (
-                      <button
-                        onClick={() => setPocketToDelete(pocket)}
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-                        title="Hapus kantong"
-                        aria-label="Hapus kantong"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    ) : (
-                      <span className="p-1.5 text-zinc-300 dark:text-zinc-600" title="Kantong Default">
-                        <Lock className="h-4 w-4" />
-                      </span>
-                    )}
+                    <button
+                      onClick={() => setPocketToDelete(pocket)}
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                      title="Hapus kantong"
+                      aria-label="Hapus kantong"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
 

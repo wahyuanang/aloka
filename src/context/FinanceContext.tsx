@@ -20,16 +20,7 @@ import {
   CategoryFormData,
 } from '@/lib/validations/finance';
 import { toast } from 'sonner';
-import {
-  isToday,
-  isThisWeek,
-  isThisMonth,
-  subMonths,
-  isWithinInterval,
-  startOfMonth,
-  endOfMonth,
-  parseISO,
-} from 'date-fns';
+import { isInPeriod } from '@/lib/dateUtils';
 
 interface FinanceContextType {
   pockets: PocketWithBalance[];
@@ -40,6 +31,7 @@ interface FinanceContextType {
   summary: FinancialSummary;
   period: PeriodFilter;
   setPeriod: (period: PeriodFilter) => void;
+  isInPeriod: (dateStr: string, filter: PeriodFilter) => boolean;
   isLoading: boolean;
   isLiveSupabase: boolean;
   user: { id: string; email?: string; name?: string } | null;
@@ -298,41 +290,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     });
   }, [rawPockets, rawTransactions, rawTransfers]);
 
-  // Helper to check if date falls in period filter
-  const isInPeriod = useCallback((dateStr: string, filter: PeriodFilter) => {
-    if (filter === 'all') return true;
-    try {
-      const date = parseISO(dateStr);
-      const now = new Date();
 
-      switch (filter) {
-        case 'today':
-          return isToday(date);
-        case 'this_week':
-          return isThisWeek(date, { weekStartsOn: 1 });
-        case 'this_month':
-          return isThisMonth(date);
-        case 'last_month': {
-          const lastMonth = subMonths(now, 1);
-          return isWithinInterval(date, {
-            start: startOfMonth(lastMonth),
-            end: endOfMonth(lastMonth),
-          });
-        }
-        case 'last_3_months': {
-          const threeMonthsAgo = subMonths(now, 3);
-          return isWithinInterval(date, {
-            start: startOfMonth(threeMonthsAgo),
-            end: endOfMonth(now),
-          });
-        }
-        default:
-          return true;
-      }
-    } catch {
-      return true;
-    }
-  }, []);
 
   // Filtered Summary
   const summary = useMemo<FinancialSummary>(() => {
@@ -340,7 +298,6 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
     let total_income = 0;
     let total_expense = 0;
-    let total_saved = 0;
 
     rawTransactions.forEach((tx) => {
       if (isInPeriod(tx.transaction_date, period)) {
@@ -352,14 +309,26 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    rawTransfers.forEach((tr) => {
-      if (isInPeriod(tr.transfer_date, period)) {
-        const destPocket = rawPockets.find((p) => p.id === tr.to_pocket_id);
-        if (destPocket && Number(destPocket.target_amount) > 0) {
-          total_saved += Number(tr.amount);
-        }
-      }
-    });
+    // Kantong dianggap sebagai kantong tabungan/target jika:
+    // 1. Memiliki target nominal (target_amount > 0)
+    // 2. Icon-nya 'PiggyBank' atau 'Target'
+    // 3. Namanya mengandung kata 'tabungan', 'target', atau 'simpanan'
+    const isSavingPocket = (p: PocketWithBalance) => {
+      const targetAmt = Number(p.target_amount || 0);
+      if (targetAmt > 0) return true;
+      if (p.icon === 'PiggyBank' || p.icon === 'Target') return true;
+      const nameLower = (p.name || '').toLowerCase();
+      return (
+        nameLower.includes('tabungan') ||
+        nameLower.includes('target') ||
+        nameLower.includes('simpanan')
+      );
+    };
+
+    // Total Ditabung = total saldo berjalan di seluruh kantong tabungan/target
+    const total_saved = pockets
+      .filter(isSavingPocket)
+      .reduce((sum, p) => sum + Math.max(0, p.current_balance), 0);
 
     const net_savings_rate = total_income > 0 ? Math.round(((total_income - total_expense) / total_income) * 100) : 0;
 
@@ -370,7 +339,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
       total_saved,
       net_savings_rate,
     };
-  }, [pockets, rawTransactions, rawTransfers, rawPockets, period, isInPeriod]);
+  }, [pockets, rawTransactions, period, isInPeriod]);
 
   // Unified Chronological Activity List
   const unifiedActivities = useMemo<UnifiedActivity[]>(() => {
@@ -822,6 +791,11 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   const deletePocket = async (id: string): Promise<boolean> => {
     try {
+      if (rawPockets.length <= 1) {
+        toast.error('Tidak dapat menghapus! Minimal harus menyisakan 1 kantong dana.');
+        return false;
+      }
+
       const pocket = rawPockets.find((p) => p.id === id);
 
       const hasTx = rawTransactions.some((tx) => tx.pocket_id === id);
@@ -832,6 +806,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
 
+      const isDeletingDefault = Boolean(pocket?.is_default);
+
       if (isLiveSupabase && user) {
         const { error } = await supabase
           .from('pockets')
@@ -839,9 +815,23 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           .eq('id', id)
           .eq('user_id', user.id);
         if (error) throw error;
-        setRawPockets((prev) => prev.filter((p) => p.id !== id));
+
+        let nextPockets = rawPockets.filter((p) => p.id !== id);
+
+        if (isDeletingDefault && nextPockets.length > 0) {
+          const nextDefault = { ...nextPockets[0], is_default: true };
+          nextPockets = [nextDefault, ...nextPockets.slice(1)];
+          await (supabase.from('pockets') as any)
+            .update({ is_default: true })
+            .eq('id', nextDefault.id);
+        }
+
+        setRawPockets(nextPockets);
       } else {
-        const updated = rawPockets.filter((p) => p.id !== id);
+        let updated = rawPockets.filter((p) => p.id !== id);
+        if (isDeletingDefault && updated.length > 0) {
+          updated[0] = { ...updated[0], is_default: true };
+        }
         setRawPockets(updated);
         syncLocal(updated, undefined, undefined, undefined);
       }
@@ -985,6 +975,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         summary,
         period,
         setPeriod,
+        isInPeriod,
         isLoading,
         isLiveSupabase,
         user,

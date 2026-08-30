@@ -7,7 +7,7 @@ import { formatRupiah, formatDate, formatPercentage } from '@/lib/formatters';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Loading } from '@/components/ui/Loading';
 import { IconRenderer } from '@/components/shared/IconRenderer';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { PocketModal } from '@/components/forms/PocketModal';
@@ -75,12 +75,12 @@ export default function DashboardPage() {
       <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
-            <Skeleton key={i} className="h-32 rounded-2xl" />
+            <Loading key={i} variant="skeleton" className="h-32 rounded-2xl" />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Skeleton className="h-80 lg:col-span-2 rounded-2xl" />
-          <Skeleton className="h-80 rounded-2xl" />
+          <Loading variant="skeleton" className="h-80 lg:col-span-2 rounded-2xl" />
+          <Loading variant="skeleton" className="h-80 rounded-2xl" />
         </div>
       </div>
     );

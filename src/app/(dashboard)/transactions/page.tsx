@@ -26,6 +26,8 @@ export default function TransactionsPage() {
     transactions,
     pockets,
     categories,
+    period,
+    isInPeriod,
     deleteTransaction,
   } = useFinance();
 
@@ -42,7 +44,7 @@ export default function TransactionsPage() {
   // Reset page when filter changes
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [search, typeFilter, pocketFilter, categoryFilter, sortBy]);
+  }, [period, search, typeFilter, pocketFilter, categoryFilter, sortBy]);
 
   // Modals state
   const [isQuickActionOpen, setIsQuickActionOpen] = React.useState(false);
@@ -53,6 +55,11 @@ export default function TransactionsPage() {
   const filteredTransactions = React.useMemo(() => {
     return transactions
       .filter((tx) => {
+        // Period Filter
+        if (!isInPeriod(tx.transaction_date, period)) {
+          return false;
+        }
+
         // Search
         if (
           search &&
@@ -94,7 +101,7 @@ export default function TransactionsPage() {
         }
         return 0;
       });
-  }, [transactions, search, typeFilter, pocketFilter, categoryFilter, sortBy]);
+  }, [transactions, period, isInPeriod, search, typeFilter, pocketFilter, categoryFilter, sortBy]);
 
   const totalPages = Math.ceil(filteredTransactions.length / itemsPerPage) || 1;
   const paginatedTransactions = React.useMemo(() => {
@@ -131,8 +138,8 @@ export default function TransactionsPage() {
         </Button>
       </div>
 
-      {/* Mobile Period & Type Filter Tabs Slider */}
-      <PeriodFilterPills className="sm:hidden" />
+      {/* Period Filter Pills */}
+      <PeriodFilterPills />
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <button
           onClick={() => setTypeFilter('all')}

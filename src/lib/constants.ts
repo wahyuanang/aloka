@@ -15,6 +15,9 @@ export const POCKET_COLORS = [
 
 export const AVAILABLE_ICONS = [
   'Wallet',
+  'PiggyBank',
+  'Target',
+  'Coins',
   'Utensils',
   'Car',
   'ShoppingBag',
@@ -26,13 +29,11 @@ export const AVAILABLE_ICONS = [
   'Laptop',
   'Gift',
   'TrendingUp',
-  'Coins',
   'Plane',
   'Home',
   'Coffee',
   'Gamepad2',
   'ShieldCheck',
-  'PiggyBank',
   'CreditCard',
   'Smartphone',
   'BookOpen',

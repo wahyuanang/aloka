@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/Input';
 import { RupiahInput } from '@/components/ui/RupiahInput';
 import { IconPicker } from '@/components/ui/IconPicker';
 import { ColorPicker } from '@/components/ui/ColorPicker';
-import { Wallet } from 'lucide-react';
+import { Wallet, PiggyBank } from 'lucide-react';
 
 interface PocketModalProps {
   isOpen: boolean;
@@ -156,6 +156,23 @@ export function PocketModal({ isOpen, onClose, pocketToEdit }: PocketModalProps)
               />
             )}
           />
+        </div>
+
+        {/* Info Hint Banner for Savings & Dashboard */}
+        <div className="rounded-2xl border border-violet-200/80 bg-gradient-to-r from-violet-50 via-purple-50 to-indigo-50 p-3 text-xs dark:border-violet-900/50 dark:from-violet-950/40 dark:via-purple-950/30 dark:to-indigo-950/40">
+          <div className="flex items-start gap-2.5">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white shadow-sm mt-0.5">
+              <PiggyBank className="h-3.5 w-3.5" />
+            </div>
+            <div className="space-y-0.5 min-w-0">
+              <div className="font-bold text-violet-900 dark:text-violet-200">
+                💡 Petunjuk Akumulasi Menabung
+              </div>
+              <p className="text-[11px] text-violet-700 dark:text-violet-300 leading-snug">
+                Kantong yang memiliki <strong className="font-semibold text-violet-900 dark:text-violet-100">Target Menabung</strong> (atau ikon <strong className="font-semibold text-violet-900 dark:text-violet-100">PiggyBank 🐷 / Target 🎯</strong>) akan secara otomatis ditandai sebagai <strong>Kantong Tabungan</strong>. Saldo di kantong ini akan langsung diakumulasikan ke card <strong className="font-semibold text-violet-900 dark:text-violet-100">"Total Ditabung"</strong> di Dashboard!
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Color Picker */}

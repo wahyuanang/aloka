@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 
 export default function HistoryPage() {
-  const { unifiedActivities, deleteTransaction, deleteTransfer } = useFinance();
+  const { unifiedActivities, period, isInPeriod, deleteTransaction, deleteTransfer } = useFinance();
   const [filterType, setFilterType] = React.useState<'all' | 'income' | 'expense' | 'transfer'>('all');
   const [isQuickActionOpen, setIsQuickActionOpen] = React.useState(false);
   const [activityToDelete, setActivityToDelete] = React.useState<UnifiedActivity | null>(null);
@@ -35,9 +35,12 @@ export default function HistoryPage() {
 
   // Filter activities
   const filteredActivities = React.useMemo(() => {
-    if (filterType === 'all') return unifiedActivities;
-    return unifiedActivities.filter((a) => a.type === filterType);
-  }, [unifiedActivities, filterType]);
+    return unifiedActivities.filter((a) => {
+      if (!isInPeriod(a.date, period)) return false;
+      if (filterType !== 'all' && a.type !== filterType) return false;
+      return true;
+    });
+  }, [unifiedActivities, period, isInPeriod, filterType]);
 
   // Group activities by date
   const groupedActivities = React.useMemo(() => {
@@ -62,7 +65,7 @@ export default function HistoryPage() {
   // Reset page when filter changes
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [filterType]);
+  }, [period, filterType]);
 
   const totalPages = Math.ceil(groupedActivities.length / itemsPerPage) || 1;
   const paginatedGroups = React.useMemo(() => {
@@ -103,8 +106,8 @@ export default function HistoryPage() {
         </Button>
       </div>
 
-      {/* Filter Tabs & Mobile Period Slider */}
-      <PeriodFilterPills className="sm:hidden" />
+      {/* Filter Tabs & Period Slider */}
+      <PeriodFilterPills />
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <span className="text-xs font-semibold text-zinc-400 flex items-center gap-1 shrink-0 mr-1">
           <Filter className="h-3.5 w-3.5" /> Filter:

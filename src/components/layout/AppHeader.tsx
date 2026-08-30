@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/providers/ThemeProvider';
 import { useFinance } from '@/context/FinanceContext';
 import { PERIOD_OPTIONS } from '@/lib/constants';
 import { PeriodFilter } from '@/types/finance';

@@ -18,7 +18,7 @@ export default function NotFound() {
           </div>
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="rounded-2xl border border-blue-200 bg-blue-50/90 px-4 py-1.5 text-xs sm:text-sm font-bold text-blue-700 shadow-sm backdrop-blur-sm dark:border-blue-900/60 dark:bg-blue-950/80 dark:text-blue-300">
-              Error 404 • Not Found
+               Not Found
             </span>
           </div>
         </div>
