@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import Link from 'next/link';
-import { useFinance } from '@/context/FinanceContext';
-import { formatRupiah, formatDate, formatPercentage } from '@/lib/formatters';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { Loading } from '@/components/ui/Loading';
-import { IconRenderer } from '@/components/shared/IconRenderer';
-import { EmptyState } from '@/components/shared/EmptyState';
-import { PocketModal } from '@/components/forms/PocketModal';
-import { QuickActionModal } from '@/components/shared/QuickActionModal';
+import * as React from "react";
+import Link from "next/link";
+import { useFinance } from "@/context/FinanceContext";
+import { formatRupiah, formatDate, formatPercentage } from "@/lib/formatters";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Loading } from "@/components/ui/Loading";
+import { IconRenderer } from "@/components/shared/IconRenderer";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { PocketModal } from "@/components/forms/PocketModal";
+import { QuickActionModal } from "@/components/shared/QuickActionModal";
 import {
   Wallet,
   ArrowDownLeft,
@@ -22,7 +22,7 @@ import {
   TrendingUp,
   ArrowRightLeft,
   Sparkles,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -33,40 +33,46 @@ import {
   PieChart,
   Pie,
   Cell,
-} from 'recharts';
+} from "recharts";
 
-import { PeriodFilterPills } from '@/components/shared/PeriodFilterPills';
+import { PeriodFilterPills } from "@/components/shared/PeriodFilterPills";
 
 export default function DashboardPage() {
-  const { pockets, categories, unifiedActivities, summary, period, isLoading } = useFinance();
+  const { pockets, categories, unifiedActivities, summary, period, isLoading } =
+    useFinance();
   const [isPocketModalOpen, setIsPocketModalOpen] = React.useState(false);
   const [isQuickActionOpen, setIsQuickActionOpen] = React.useState(false);
-  const [quickActionType, setQuickActionType] = React.useState<'income' | 'expense' | 'transfer' | null>(null);
+  const [quickActionType, setQuickActionType] = React.useState<
+    "income" | "expense" | "transfer" | "saving" | null
+  >(null);
 
   // Prepare Category Spending Chart Data
   const categoryExpenseData = React.useMemo(() => {
-    const map: Record<string, { name: string; value: number; color: string }> = {};
+    const map: Record<string, { name: string; value: number; color: string }> =
+      {};
 
     unifiedActivities
-      .filter((a) => a.type === 'expense')
+      .filter((a) => a.type === "expense")
       .forEach((item) => {
-        const catName = item.category_name || 'Lainnya';
-        const color = item.category_color || '#64748B';
+        const catName = item.category_name || "Lainnya";
+        const color = item.category_color || "#64748B";
         if (!map[catName]) {
           map[catName] = { name: catName, value: 0, color };
         }
         map[catName].value += item.amount;
       });
 
-    return Object.values(map).sort((a, b) => b.value - a.value).slice(0, 5);
+    return Object.values(map)
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5);
   }, [unifiedActivities]);
 
   // Prepare Cashflow Bar Chart Data
   const cashflowChartData = React.useMemo(() => {
     return [
-      { name: 'Pemasukan', amount: summary.total_income, fill: '#10B981' },
-      { name: 'Pengeluaran', amount: summary.total_expense, fill: '#F43F5E' },
-      { name: 'Ditabung', amount: summary.total_saved, fill: '#8B5CF6' },
+      { name: "Pemasukan", amount: summary.total_income, fill: "#10B981" },
+      { name: "Pengeluaran", amount: summary.total_expense, fill: "#F43F5E" },
+      { name: "Ditabung", amount: summary.total_saved, fill: "#8B5CF6" },
     ];
   }, [summary]);
 
@@ -79,7 +85,10 @@ export default function DashboardPage() {
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Loading variant="skeleton" className="h-80 lg:col-span-2 rounded-2xl" />
+          <Loading
+            variant="skeleton"
+            className="h-80 lg:col-span-2 rounded-2xl"
+          />
           <Loading variant="skeleton" className="h-80 rounded-2xl" />
         </div>
       </div>
@@ -92,9 +101,11 @@ export default function DashboardPage() {
       <div className="sm:hidden space-y-2">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-xs font-medium text-zinc-400">Selamat Datang 👋</div>
+            <div className="text-xs font-medium text-zinc-400">
+              Selamat Datang 👋
+            </div>
             <h2 className="text-lg font-black tracking-tight text-zinc-900 dark:text-zinc-100">
-              {summary.total_balance > 0 ? 'Keuangan Pribadi' : 'Aloka Finance'}
+              {summary.total_balance > 0 ? "Keuangan Pribadi" : "Aloka Finance"}
             </h2>
           </div>
         </div>
@@ -126,24 +137,36 @@ export default function DashboardPage() {
           {/* Mobile-only Compact Stats Row inside Card */}
           <div className="sm:hidden mt-3.5 pt-3 border-t border-white/20 grid grid-cols-3 gap-1 text-center">
             <div className="min-w-0">
-              <span className="text-[10px] text-emerald-200 font-bold uppercase tracking-wide block">Masuk</span>
-              <span className="text-xs font-black text-white font-number truncate block">+{formatRupiah(summary.total_income)}</span>
+              <span className="text-[10px] text-emerald-200 font-bold uppercase tracking-wide block">
+                Masuk
+              </span>
+              <span className="text-xs font-black text-white font-number truncate block">
+                +{formatRupiah(summary.total_income)}
+              </span>
             </div>
             <div className="min-w-0 border-x border-white/15 px-1">
-              <span className="text-[10px] text-rose-200 font-bold uppercase tracking-wide block">Keluar</span>
-              <span className="text-xs font-black text-white font-number truncate block">-{formatRupiah(summary.total_expense)}</span>
+              <span className="text-[10px] text-rose-200 font-bold uppercase tracking-wide block">
+                Keluar
+              </span>
+              <span className="text-xs font-black text-white font-number truncate block">
+                -{formatRupiah(summary.total_expense)}
+              </span>
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] text-violet-200 font-bold uppercase tracking-wide block">Ditabung</span>
-              <span className="text-xs font-black text-white font-number truncate block">{formatRupiah(summary.total_saved)}</span>
+              <span className="text-[10px] text-violet-200 font-bold uppercase tracking-wide block">
+                Ditabung
+              </span>
+              <span className="text-xs font-black text-white font-number truncate block">
+                {formatRupiah(summary.total_saved)}
+              </span>
             </div>
           </div>
 
           {/* Quick Action Embedded Buttons inside Card */}
-          <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-white/20 grid grid-cols-3 gap-2">
+          <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button
               onClick={() => {
-                setQuickActionType('income');
+                setQuickActionType("income");
                 setIsQuickActionOpen(true);
               }}
               className="flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-2xl bg-white/15 py-2.5 px-2 backdrop-blur-md hover:bg-white/25 active:scale-95 transition-all text-xs font-bold"
@@ -156,7 +179,20 @@ export default function DashboardPage() {
 
             <button
               onClick={() => {
-                setQuickActionType('expense');
+                setQuickActionType("saving");
+                setIsQuickActionOpen(true);
+              }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-2xl bg-white/15 py-2.5 px-2 backdrop-blur-md hover:bg-white/25 active:scale-95 transition-all text-xs font-bold"
+            >
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-300 text-zinc-900 shrink-0">
+                <PiggyBank className="h-3.5 w-3.5 stroke-[3]" />
+              </div>
+              <span className="truncate">Nabung</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setQuickActionType("expense");
                 setIsQuickActionOpen(true);
               }}
               className="flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-2xl bg-white/15 py-2.5 px-2 backdrop-blur-md hover:bg-white/25 active:scale-95 transition-all text-xs font-bold"
@@ -169,7 +205,7 @@ export default function DashboardPage() {
 
             <button
               onClick={() => {
-                setQuickActionType('transfer');
+                setQuickActionType("transfer");
                 setIsQuickActionOpen(true);
               }}
               className="flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-2xl bg-white/15 py-2.5 px-2 backdrop-blur-md hover:bg-white/25 active:scale-95 transition-all text-xs font-bold"
@@ -200,7 +236,9 @@ export default function DashboardPage() {
               <div className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-number truncate">
                 +{formatRupiah(summary.total_income)}
               </div>
-              <p className="mt-0.5 text-[11px] text-zinc-400">Periode aktif terpilih</p>
+              <p className="mt-0.5 text-[11px] text-zinc-400">
+                Periode aktif terpilih
+              </p>
             </div>
           </Card>
 
@@ -218,7 +256,9 @@ export default function DashboardPage() {
               <div className="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400 font-number truncate">
                 -{formatRupiah(summary.total_expense)}
               </div>
-              <p className="mt-0.5 text-[11px] text-zinc-400">Dari alokasi kantong dana</p>
+              <p className="mt-0.5 text-[11px] text-zinc-400">
+                Dari alokasi kantong dana
+              </p>
             </div>
           </Card>
 
@@ -236,7 +276,9 @@ export default function DashboardPage() {
               <div className="text-xl sm:text-2xl font-black text-violet-600 dark:text-violet-400 font-number truncate">
                 {formatRupiah(summary.total_saved)}
               </div>
-              <p className="mt-0.5 text-[11px] text-zinc-400">Disisihkan ke kantong target</p>
+              <p className="mt-0.5 text-[11px] text-zinc-400">
+                Disisihkan ke kantong target
+              </p>
             </div>
           </Card>
         </div>
@@ -264,7 +306,12 @@ export default function DashboardPage() {
               Kantong Baru
             </Button>
             <Link href="/pockets">
-              <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />} className="text-xs">
+              <Button
+                variant="ghost"
+                size="sm"
+                rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                className="text-xs"
+              >
                 Lihat Semua
               </Button>
             </Link>
@@ -302,7 +349,7 @@ export default function DashboardPage() {
                           {pocket.name}
                         </h4>
                         <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
-                          {pocket.description || 'Kantong Keuangan'}
+                          {pocket.description || "Kantong Keuangan"}
                         </p>
                       </div>
                     </div>
@@ -376,8 +423,17 @@ export default function DashboardPage() {
           <CardContent className="pt-4">
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={cashflowChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
+                <BarChart
+                  data={cashflowChartData}
+                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                >
+                  <XAxis
+                    dataKey="name"
+                    stroke="#888888"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <YAxis
                     stroke="#888888"
                     fontSize={11}
@@ -386,12 +442,12 @@ export default function DashboardPage() {
                     tickFormatter={(val) => `Rp${(val / 1000000).toFixed(1)}jt`}
                   />
                   <Tooltip
-                    formatter={(val) => [formatRupiah(Number(val)), 'Nominal']}
+                    formatter={(val) => [formatRupiah(Number(val)), "Nominal"]}
                     contentStyle={{
-                      backgroundColor: 'rgba(24, 24, 27, 0.95)',
-                      borderRadius: '12px',
-                      color: '#fff',
-                      border: 'none',
+                      backgroundColor: "rgba(24, 24, 27, 0.95)",
+                      borderRadius: "12px",
+                      color: "#fff",
+                      border: "none",
                     }}
                   />
                   <Bar dataKey="amount" radius={[8, 8, 0, 0]} />
@@ -432,12 +488,15 @@ export default function DashboardPage() {
                         ))}
                       </Pie>
                       <Tooltip
-                        formatter={(val) => [formatRupiah(Number(val)), 'Total']}
+                        formatter={(val) => [
+                          formatRupiah(Number(val)),
+                          "Total",
+                        ]}
                         contentStyle={{
-                          backgroundColor: 'rgba(24, 24, 27, 0.95)',
-                          borderRadius: '12px',
-                          color: '#fff',
-                          border: 'none',
+                          backgroundColor: "rgba(24, 24, 27, 0.95)",
+                          borderRadius: "12px",
+                          color: "#fff",
+                          border: "none",
                         }}
                       />
                     </PieChart>
@@ -450,9 +509,15 @@ export default function DashboardPage() {
           {categoryExpenseData.length > 0 && (
             <div className="space-y-2 border-t border-zinc-100 dark:border-zinc-800 pt-3">
               {categoryExpenseData.slice(0, 3).map((item) => (
-                <div key={item.name} className="flex items-center justify-between text-xs">
+                <div
+                  key={item.name}
+                  className="flex items-center justify-between text-xs"
+                >
                   <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: item.color }}
+                    />
                     <span className="text-zinc-600 dark:text-zinc-300 font-medium truncate max-w-[120px]">
                       {item.name}
                     </span>
@@ -489,7 +554,12 @@ export default function DashboardPage() {
               Catat Transaksi
             </Button>
             <Link href="/transactions">
-              <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />} className="text-xs">
+              <Button
+                variant="ghost"
+                size="sm"
+                rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                className="text-xs"
+              >
                 Buka Transaksi
               </Button>
             </Link>
@@ -516,16 +586,16 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
-                        activity.type === 'income'
-                          ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400'
-                          : activity.type === 'expense'
-                          ? 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400'
-                          : 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400'
+                        activity.type === "income"
+                          ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400"
+                          : activity.type === "expense"
+                            ? "bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400"
+                            : "bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400"
                       }`}
                     >
-                      {activity.type === 'income' ? (
+                      {activity.type === "income" ? (
                         <ArrowDownLeft className="h-5 w-5 stroke-[2.5]" />
-                      ) : activity.type === 'expense' ? (
+                      ) : activity.type === "expense" ? (
                         <ArrowUpRight className="h-5 w-5 stroke-[2.5]" />
                       ) : (
                         <ArrowRightLeft className="h-5 w-5 stroke-[2.5]" />
@@ -539,9 +609,10 @@ export default function DashboardPage() {
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                         <span>{formatDate(activity.date)}</span>
                         <span>&bull;</span>
-                        {activity.type === 'transfer' ? (
+                        {activity.type === "transfer" ? (
                           <span className="font-medium text-violet-600 dark:text-violet-400">
-                            {activity.from_pocket_name} → {activity.to_pocket_name}
+                            {activity.from_pocket_name} →{" "}
+                            {activity.to_pocket_name}
                           </span>
                         ) : (
                           <>
@@ -562,25 +633,25 @@ export default function DashboardPage() {
                   <div className="text-right pl-3 shrink-0">
                     <div
                       className={`text-sm sm:text-base font-extrabold font-number ${
-                        activity.type === 'income'
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : activity.type === 'expense'
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-violet-600 dark:text-violet-400'
+                        activity.type === "income"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : activity.type === "expense"
+                            ? "text-rose-600 dark:text-rose-400"
+                            : "text-violet-600 dark:text-violet-400"
                       }`}
                     >
-                      {activity.type === 'income'
+                      {activity.type === "income"
                         ? `+${formatRupiah(activity.amount)}`
-                        : activity.type === 'expense'
-                        ? `-${formatRupiah(activity.amount)}`
-                        : `↗ ${formatRupiah(activity.amount)}`}
+                        : activity.type === "expense"
+                          ? `-${formatRupiah(activity.amount)}`
+                          : `↗ ${formatRupiah(activity.amount)}`}
                     </div>
                     <span className="text-[10px] font-semibold text-zinc-400 capitalize">
-                      {activity.type === 'income'
-                        ? 'Pemasukan'
-                        : activity.type === 'expense'
-                        ? 'Pengeluaran'
-                        : 'Transfer'}
+                      {activity.type === "income"
+                        ? "Pemasukan"
+                        : activity.type === "expense"
+                          ? "Pengeluaran"
+                          : "Transfer"}
                     </span>
                   </div>
                 </div>
